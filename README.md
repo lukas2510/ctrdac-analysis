@@ -1,33 +1,21 @@
 # ctrdac-analysis
 
-## ctrdac setup with webhook
+This repository is automatically cloned onto the EC2 instance set up by `ctrdac-evaluation`. It contains test cases and configurations to evaluate the security mechanisms of ctrdac.
 
-Stop docker (that kills containerd with the same shot):
+## Repository Structure
 
-```
-systemctl stop docker
-```
+- `edge-apps/`: Contains malicious example applications used to test ctrdac's security enforcement.
+  - `availability-risk/`, `baseline-risk/`, `confidentiality-risk/`, `integrity-risk/`, `restricted-risk/`, `example-app/`: Various edge applications designed to simulate different security risks.
+  - `container_cleanup.sh`: A script to remove test containers after execution.
 
-Restart containerd yourself:
+- `errors/`: Documents an issue encountered during testing, which was resolved through proper configuration of ctrdac.
 
-```
-containerd --config /etc/containerd/config.toml --log-level info
-```
+- `policies/`: Contains Rego rules for Open Policy Agent (OPA) to detect vulnerabilities in the edge applications.
+  - `cia-triad/`: Policies related to confidentiality, integrity, and availability.
+  - `podsecurity-baseline/`: Policies ensuring baseline pod security.
+  - `podsecurity-restricted/`: Policies enforcing restricted pod security settings.
+  - `system/`: Policies used to construct the Kubernetes `AdmissionResponse` JSON.
 
-Start `opa`:
+- `ctrdac/`: The ctrdac binary.
 
-```
-opa run --server policies/example.rego
-```
-
-Start `ctrdac`:
-
-```
-./ctrdac -proxy-listener-socket /tmp/ctrdac.sock -validating-webhook http://localhost:8181 -containerd-socket /var/run/containerd/containerd.sock
-```
-
-And restart dockerd pointing to `ctrdac`:
-
-```
-dockerd --containerd /tmp/ctrdac.sock
-```
+- `setup_ctrdac_opa.sh`: A shell script that sets up ctrdac, integrates it with OPA, and configures it with containerd.
