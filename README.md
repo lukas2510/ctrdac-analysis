@@ -1,3 +1,5 @@
+> **Moved to [docker-admission-control](https://github.com/lukas2510/docker-admission-control).** This repository is archived.
+
 # ctrdac-analysis
 
 Test cases and Open Policy Agent (OPA) policies used to evaluate container admission control on Siemens Industrial Edge.
